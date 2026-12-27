@@ -14,6 +14,7 @@ const props = defineProps({
   filters: Object,
   branches: Array,
 });
+console.log(props.customers)
 const page = usePage();
 const canSelectBranch = computed(() => hasRole(["super_admin", "developer"]));
 const branchName = computed(() => {
@@ -197,14 +198,14 @@ const businessTypeMeta = (type) => {
   return map[type] || map.other;
 };
 const showModal = ref(false);
-const selectedId = ref(null);
+const selectedData = ref(null);
 const openCreateModal = () => {
   showModal.value = true;
-  selectedId.value = null;
+  selectedData.value = null;
 };
 const openEditModal = (data) => {
   showModal.value = true;
-  selectedId.value = data.id_customer;
+  selectedData.value = data;
 };
 
 const deleted = async (nameRoute, data) => {
@@ -655,7 +656,7 @@ const branchOptions = computed(() => {
       </div>
       <FormModal
         :branches="props.branches"
-        :idCustomer="selectedId"
+        :customers="selectedData"
         :show="showModal"
         @update:show="showModal = $event"
       />

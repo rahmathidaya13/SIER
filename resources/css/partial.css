@@ -1,10 +1,25 @@
 :root {
     --primary-color: #ff5e6c;
-    --primary-hover: #e04856;
+    --primary-hover: #f44758;
+    --primary-light: #ffedef;
+
+    --secondary-color: #1f2937;
+    --accent-color: #ffb8bf;
+
     --sidebar-bg: #ffffff;
     --sidebar-width: 260px;
     --header-height: 70px;
-    --bg-body: #f4f6f9;
+    --bg-body: #f8fafc;
+    --surface-color: #ffffff;
+
+    --text-primary: #1f2937;
+    --text-secondary: #64748b;
+
+    --border-color: #e9edf2;
+
+    --success-color: #16a34a;
+    --warning-color: #f59e0b;
+    --danger-color: #dc3545;
 
 
     /* =========================

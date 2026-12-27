@@ -162,10 +162,17 @@ const handleLogout = () => {
 </script>
 <template>
   <aside class="sidebar" :class="{ show: isOpen, 'hide-desktop': !isOpen }">
-    <!-- <div class="sidebar-brand">
-            <i class="bi bi-funnel-fill me-2"></i> {{ $page.props.app.name ?? 'Aplikasi' }}
-        </div> -->
-
+    <div class="sidebar-brand border-bottom py-4">
+      <Link :href="route('home')">
+        <img
+          src="/storage/logo/logo.webp"
+          alt="logo"
+          class="img-logo img-thumbnail border-0"
+          loading="lazy"
+          decoding="async"
+        />
+      </Link>
+    </div>
     <section
       class="p-3 border-bottom mx-3 mb-3 d-flex flex-column justify-content-center align-items-center"
       aria-label="User Info"
@@ -238,7 +245,14 @@ const handleLogout = () => {
   display: flex;
   flex-direction: column;
 }
-
+.img-logo {
+  height: 80px;
+  /* width: 75px; */
+  object-fit: cover;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: transparent;
+}
 .sidebar.show {
   transform: translateX(0);
 }

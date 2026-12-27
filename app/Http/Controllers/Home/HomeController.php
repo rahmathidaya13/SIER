@@ -53,13 +53,6 @@ class HomeController extends Controller
             $branchId   = $user->id_branch;
             $branchName = $allBranches->firstWhere('id_branch', $user->id_branch)?->name ?? '';
         }
-
-        // $branchId = null;
-        // if ($isGlobalAdmin && $branchName !== 'all') {
-        //     $branchId = $allBranches->where('name', $branchName)->first()->id_branch;
-        // }
-
-
         return inertia('Home/Index', [
             'stats' => $this->services->getStats($month, $year, $branchId),
             'branches' => $isGlobalAdmin ? $allBranches : [],

@@ -118,9 +118,14 @@ watch(
         class="modal-content smooth-content border-0 shadow-lg rounded-4 overflow-hidden"
         :style="height ? { height: height } : {}"
       >
-        <div class="modal-header bg-transparent border-bottom">
+        <div
+          class="modal-header bg-transparent border-bottom d-flex justify-content-between"
+        >
           <div class="d-flex flex-column pe-3">
-            <h5 :class="`modal-title fw-bold lh-sm mb-1 ${classModalTitle}`">
+            <h5
+              style="font-size: 18px"
+              :class="`modal-title fw-bold lh-sm mb-1 ${classModalTitle}`"
+            >
               <i v-if="icon" :class="[icon, 'me-1']"></i>
               {{ title }}
             </h5>
@@ -132,21 +137,26 @@ watch(
               {{ subTitle }}
             </small>
           </div>
-          <button
-            @click="closeModal"
-            type="button"
-            class="btn-close bg-light rounded-circle p-2 shadow-sm"
-            aria-label="Close"
-          ></button>
+          <div class="d-flex align-items-center gap-2">
+            <div v-if="isLoading" class="text-center">
+              <div class="spinner-border text-primary"></div>
+            </div>
+            <button
+              @click="closeModal"
+              type="button"
+              class="btn-close bg-light rounded-circle p-2 shadow-sm"
+              aria-label="Close"
+            ></button>
+          </div>
         </div>
 
         <div class="modal-body">
           <div class="position-relative">
             <div v-if="isLoading" class="modal-loader">
-              <div class="text-center">
-                <div class="spinner-border text-light"></div>
-                <div class="text-light mt-3 fw-semibold">Mengambil data...</div>
-              </div>
+              <!-- <div class="text-center">
+                <div class="spinner-border text-danger"></div>
+                <div class="text-danger mt-3 fw-semibold">Mengambil data...</div>
+              </div> -->
             </div>
             <slot name="body" />
           </div>
@@ -221,11 +231,15 @@ watch(
   position: absolute;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.11);
+  background: rgba(238, 236, 236, 0.11);
   backdrop-filter: blur(3px);
   display: flex;
   justify-content: center;
   align-items: center;
   border-radius: 12px;
+}
+.spinner-border {
+  width: 22px;
+  height: 22px;
 }
 </style>

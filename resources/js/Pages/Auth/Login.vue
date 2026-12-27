@@ -1,6 +1,7 @@
 <script setup>
-import { Head, Link, useForm, usePage } from "@inertiajs/vue3";
-import { computed, onMounted, ref, watch } from "vue";
+import { Head, Link, router, useForm } from "@inertiajs/vue3";
+import { onMounted, ref } from "vue";
+
 const form = useForm({
   email: "",
   password: "",
@@ -21,6 +22,8 @@ const inputEmail = ref(null);
 onMounted(() => {
   inputEmail.value.focus();
 });
+// Based on the provided file paths and code snippets,
+
 </script>
 <template>
   <Head title="Masuk" />
