@@ -117,7 +117,7 @@ const visibleHeaders = computed(() =>
     <slot name="filter-action" />
     <div class="table-responsive custom-scroll">
       <table class="table table-hover align-middle">
-        <thead class="sticky-top">
+        <thead>
           <tr>
             <th v-if="markAll" class="text-center" style="width: 50px">
               <div class="form-check d-flex justify-content-center">
@@ -240,5 +240,11 @@ const visibleHeaders = computed(() =>
 
 table td {
   vertical-align: middle;
+}
+.table-wrapper thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2; /* Cukup untuk menutupi baris tbody saat di-scroll, tapi tidak menutupi dropdown */
+  background-color: #fff; /* Wajib agar teks tbody tidak tembus */
 }
 </style>

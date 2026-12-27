@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\VerifyByOtpController;
 use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Leads\LeadConversionController;
 use App\Http\Controllers\Notification\NotificationController;
+use App\Http\Controllers\Product\ProductExportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,6 +81,12 @@ Route::middleware(['auth', 'check.status.active', 'idle.timeout', 'verified.emai
         Route::post('/product/store', 'store')->name('product.store');
         Route::put('/product/update/{id}', 'update')->name('product.update');
         Route::delete('/product/delete/{id}', 'destroy')->name('product.delete');
+    });
+
+    // export only
+    Route::controller(ProductExportController::class)->group(function () {
+        Route::get('/products/export/excel', 'exportExcel')->name('product.export.excel');
+        Route::get('/products/export/pdf', 'exportPdf')->name('product.export.pdf');
     });
 
     Route::controller(ChannelController::class)->group(function () {

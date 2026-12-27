@@ -111,4 +111,16 @@ class ProductRepository extends BaseCacheRepository
 
         throw new \InvalidArgumentException("Scope key tidak dikenal: {$scopeKey}");
     }
+
+
+    public function getForExport(array $filters = [])
+    {
+        $query = $this->buildListQuery();
+        $this->filterKeyword($query, $filters);
+        [$column, $direction] = $this->resolveSorting($filters);
+        $limit = min((int) ($filters['limit'] ?? 10), 100);
+        $page = max((int) ($filters['page'] ?? 1), 1);
+        return $query->orderBy($column, $direction)
+            ->paginate($limit, ['*'], 'page', $page);
+    }
 }

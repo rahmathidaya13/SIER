@@ -201,7 +201,7 @@ const availability = (value) => {
           <toast :duration="10" />
 
           <div class="card border-0 rounded-4 overflow-hidden">
-            <div class="card-header p-4 bg-white">
+            <div class="card-header p-4 bg-white" style="z-index: 10">
               <div
                 class="d-flex align-items-center flex-column flex-md-row justify-content-between align-items-md-center gap-3"
               >
@@ -221,7 +221,10 @@ const availability = (value) => {
               </div>
             </div>
 
-            <div class="row p-3 g-2 align-items-center">
+            <div
+              class="row p-3 g-2 align-items-center position-relative"
+              style="z-index: 10"
+            >
               <div class="col-12 col-md-12 col-lg-12 col-xl-6">
                 <div class="position-relative">
                   <i class="bi bi-search input-icon-left"></i>
@@ -259,6 +262,55 @@ const availability = (value) => {
                     { label: '🔽 Terlama', value: 'oldest' },
                   ]"
                 />
+              </div>
+
+              <div class="col-xl-2 col-12 col-md-12 col-lg-12 d-flex justify-content-xl-end">
+                <div class="dropdown">
+                  <button
+                    class="btn btn-success dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                  >
+                    <i class="bi bi-download me-1"></i>
+                    Unduh
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        :href="
+                          route('product.export.excel', {
+                            keyword: filters.keyword,
+                            order_by: filters.order_by,
+                            limit: filters.limit,
+                            page: props.products.current_page ?? 1,
+                          })
+                        "
+                      >
+                        <span class="text-success fw-bold">
+                          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        :href="
+                          route('product.export.pdf', {
+                            keyword: filters.keyword,
+                            order_by: filters.order_by,
+                            limit: filters.limit,
+                            page: props.products.current_page ?? 1,
+                          })
+                        "
+                      >
+                        <span class="text-danger fw-bold">
+                          <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
 
