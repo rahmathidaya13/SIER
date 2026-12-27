@@ -7,7 +7,6 @@ use App\Models\LeadModel;
 use App\Support\ScopeKey;
 use App\Traits\UserScope;
 use App\Models\BranchModel;
-use Illuminate\Support\Arr;
 use App\Models\ChannelModel;
 use App\Models\ProductModel;
 use Illuminate\Http\Request;
@@ -27,7 +26,6 @@ use App\Http\Resources\LeadActivityResource;
 use Illuminate\Support\Facades\Notification;
 use App\Repository\Channel\ChannelRepository;
 use App\Services\Lead\LeadConversionServices;
-use Illuminate\Validation\ValidationException;
 use App\Notifications\Lead\LeadCreateNotification;
 use App\Notifications\Lead\LeadDeleteNotification;
 use App\Notifications\Lead\LeadUpdateNotification;
@@ -63,7 +61,7 @@ class LeadController extends Controller
             'periode' => 'nullable|date|date_format:Y-m',
             'status' => 'nullable|string|in:all,active,new,follow_up,closed_won,closed_lost',
             'order_by' => 'nullable|string|in:oldest,latest',
-            'branch' => 'nullable|string|in:all' . ($allowedBranchNames ? ',' . $allowedBranchNames : ''),
+            'branch' => 'nullable|string|in:' . ($allowedBranchNames ? ',' . $allowedBranchNames : ''),
             'page' => 'nullable|integer|min:1',
         ]);
 
@@ -247,7 +245,7 @@ class LeadController extends Controller
                 $cleanSearch = addcslashes($keyword, '%_');
                 $q->where('name', 'like', "%{$cleanSearch}%");
             })
-            ->limit(10) // HANYA AMBIL 10 TERATAS!
+            ->limit(5) // HANYA AMBIL 10 TERATAS!
             ->get()
             ->map(function ($product) {
                 $product->image_link = !empty($product->image_link)
@@ -293,7 +291,7 @@ class LeadController extends Controller
         });
 
 
-        $customer = $query->limit(10)->get();
+        $customer = $query->limit(5)->get();
         return response()->json($customer);
     }
 

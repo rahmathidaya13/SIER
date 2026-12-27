@@ -9,8 +9,8 @@ const emit = defineEmits(['close']);
             <button @click="emit('close')" class="btn btn-danger btn-lg text-danger border-0 bg-transparent">
                 <i class="bi bi-list fs-5"></i>
             </button>
-            <span>
-                {{ $page.props.app.name ?? 'Aplikasi' }}
+            <span class="text-uppercase">
+               Sistem Informasi Manajemen Leads
             </span>
         </div>
         <div style="font-size: 13px;" class="text-muted text-uppercase fw-bold d-none d-xl-block">

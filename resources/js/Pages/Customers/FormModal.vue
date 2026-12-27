@@ -4,9 +4,9 @@ import { router, useForm, usePage } from "@inertiajs/vue3";
 import { hasRole } from "@/Composables/useAuth";
 import axios from "axios";
 const props = defineProps({
-  idCustomer: {
-    type: String,
-    default: null,
+  customers: {
+    type: Object,
+    default: () => null,
   },
   branches: {
     type: Array,
@@ -14,10 +14,9 @@ const props = defineProps({
   },
   show: Boolean,
 });
-
 const emit = defineEmits(["update:show"]);
 
-const isEdit = computed(() => !!props.idCustomer);
+const isEdit = computed(() => !!props.customers);
 const isLoadingData = ref(false);
 const page = usePage();
 const branchId = computed(() => page.props.auth.user?.branch?.id_branch);
@@ -147,24 +146,26 @@ const branchOptions = computed(() => {
 
   return branchId.value ? [{ label: branchName.value, value: branchId.value }] : [];
 });
-const loadCustomer = async () => {
-  if (!props.idCustomer) {
-    resetForm();
-    return;
-  }
+// Hanya untuk Ketika menggunakan Axios
+// const loadCustomer = async () => {
+//   if (!props.customers) {
+//     resetForm();
+//     return;
+//   }
 
-  isLoadingData.value = true;
-  try {
-    const { data } = await axios.get(route("customer.show", props.idCustomer));
-    fillForm(data.data);
-  } catch (error) {
-    console.error("Gagal mengambil data pelanggan:", error);
-    alert("Terjadi kesalahan saat memuat data pelanggan.");
-  } finally {
-    isLoadingData.value = false;
-  }
-};
+//   isLoadingData.value = true;
+//   try {
+//     const { data } = await axios.get(route("customer.show", props.customers));
+//     fillForm(data.data);
+//   } catch (error) {
+//     console.error("Gagal mengambil data pelanggan:", error);
+//     alert("Terjadi kesalahan saat memuat data pelanggan.");
+//   } finally {
+//     isLoadingData.value = false;
+//   }
+// };
 const fillForm = (data) => {
+  console.log(data);
   customerCodePreview.value = data.customer_code || null;
   form.defaults({
     name: data.name || "",
@@ -193,7 +194,7 @@ const resetForm = () => {
 };
 const submit = () => {
   const url = isEdit.value
-    ? route("customer.update", props.idCustomer)
+    ? route("customer.update", props.customers.id_customer)
     : route("customer.store");
 
   const transformData = isEdit.value
@@ -215,11 +216,14 @@ watch(
   () => props.show,
   async (isOpen) => {
     if (!isOpen) return;
-    if (props.idCustomer) {
-      await loadCustomer();
+    isLoadingData.value = true;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (props.customers) {
+      fillForm(props.customers);
     } else {
       resetForm();
     }
+    isLoadingData.value = false;
   },
   { immediate: true }
 );
@@ -247,9 +251,10 @@ const submitTextButton = computed(() => {
           },
         ]"
         :show="props.show"
-        :title="isEdit ? 'Ubah Data Pelanggan' : 'Tambah Pelanggan Baru'"
+        :title="isEdit ? `Ubah Data Pelanggan ${props.customers?.name}` : 'Tambah Pelanggan Baru'"
         :mobileFullscreen="false"
         @closed="close"
+        :isLoading="form.processing"
       >
         <template #body>
           <alert-error-all :errors="form.errors" @close="form.clearErrors()" />

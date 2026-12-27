@@ -5,7 +5,6 @@ import { hasRole } from "@/Composables/useAuth";
 import { useRowAlert } from "@/Composables/useAlert";
 import { useAsyncSearch } from "@/Composables/useAsyncSearch";
 import { currencyFormat } from "@/Helpers/currencyFormat";
-import { debounce } from "lodash";
 const { show, __alert, hide } = useRowAlert();
 import axios from "axios";
 const props = defineProps({
@@ -394,6 +393,7 @@ const customerTagMeta = (tag) => {
         :show="props.show"
         :title="isEdit ? 'Ubah Data Prospek' : ' Input Prospek Baru'"
         :mobileFullscreen="false"
+        :isLoading="form.processing"
         @closed="close"
       >
         <template #body>

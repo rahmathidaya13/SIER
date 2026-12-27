@@ -168,11 +168,13 @@ const getRoleName = (role) => {
           <div class="card border-0 rounded-4 overflow-hidden">
             <div class="card-header p-4 bg-white">
               <div
-                class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                class="d-flex align-items-center flex-column flex-md-row justify-content-between align-items-md-center gap-3"
               >
-                <div>
-                  <h5 class="fw-bold mb-1">Daftar Produk</h5>
-                  <!-- <small class="text-muted">Semua produk yang terdaftar</small> -->
+                <div class="d-flex">
+                  <h3 class="fw-bold mb-1 text-uppercase d-flex align-items-center gap-2">
+                    <i class="bi bi-bag-check-fill text-success"></i>
+                    Daftar Produk
+                  </h3>
                 </div>
                 <button
                   v-if="canAccess('product-create')"

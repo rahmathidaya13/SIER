@@ -97,6 +97,25 @@ class UserSeeder extends Seeder
                 $user->syncPermissions($item['permissions']);
             }
         }
+
+        // Ambil branch yang berstatus official
+        $officialBranch = BranchModel::where('status', 'official')->first();
+
+        // Ambil user dengan role super_admin yang berada di branch official tersebut
+        $superAdmin = User::role('super_admin')
+            ->where('id_branch', $officialBranch?->id_branch)
+            ->first();
+
+        // Isi created_by & updated_by pada semua branch yang masih kosong
+        if ($officialBranch && $superAdmin) {
+            BranchModel::whereNull('created_by')->update([
+                'created_by' => $superAdmin->id,
+            ]);
+
+            BranchModel::whereNull('updated_by')->update([
+                'updated_by' => $superAdmin->id,
+            ]);
+        }
     }
 
     protected function assignUserPermission(string $role)

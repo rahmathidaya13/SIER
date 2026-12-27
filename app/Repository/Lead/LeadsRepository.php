@@ -167,14 +167,14 @@ class LeadsRepository extends BaseCacheRepository
         $user = auth()->user();
         $isSuperAdmin = $user->hasRole(['super_admin', 'developer']);
 
-        $branchName = trim((string) ($filters['branch'] ?? 'all'));
+        $branchName = trim((string) ($filters['branch'] ?? ''));
 
         return $query
             // Jika bukan super_admin, wajib kunci ke id_branch milik user
             ->when(!$isSuperAdmin, fn($q) => $q->where('leads.id_branch', $user->id_branch ?? '__not_found__'))
 
             // Jika super admin dan memilih nama cabang tertentu, cari via subquery
-            ->when($isSuperAdmin && $branchName !== '' && $branchName !== 'all', function ($q) use ($branchName) {
+            ->when($isSuperAdmin && $branchName !== '', function ($q) use ($branchName) {
                 $q->where('leads.id_branch', BranchModel::select(['id_branch', 'name'])
                     ->where('name', $branchName)
                     ->value('id_branch'));

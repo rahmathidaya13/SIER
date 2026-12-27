@@ -304,10 +304,6 @@ const branchOptions = computed(() => {
   // Super Admin & Developer: tampilkan semua cabang
   if (canSelectBranch.value) {
     return [
-      {
-        label: "Semua Cabang",
-        value: "all",
-      },
       ...branches.map((data) => ({
         label: data.name,
         value: data.name,
