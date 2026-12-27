@@ -3,27 +3,25 @@ import { computed, ref, watch } from "vue";
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import { hasRole } from "@/Composables/useAuth";
 import axios from "axios";
-import { formatNumber } from "chart.js/helpers";
+
 const props = defineProps({
-  idProduct: {
-    type: String,
-    default: null,
-  },
+  product: Object,
   show: Boolean,
 });
-
-const isEdit = computed(() => !!props.idProduct);
+const isEdit = computed(() => !!props.product);
 const imagePreview = ref(null);
 const isDiscountActive = ref(false);
 const isLoading = ref(false);
 const product = ref(null);
 
-const form = useForm({
+const getDefaultForm = () => ({
   name: "",
   category: null,
   item_condition: null,
   type_item: null,
   source: "manual",
+  availability: "in_stock",
+  quantity: 0,
   link: "",
   image: null,
   base_price: 0,
@@ -33,61 +31,51 @@ const form = useForm({
   valid_from: "",
   valid_until: "",
 });
-const loadProduct = async () => {
-  if (!props.idProduct) {
-    resetForm();
-    return;
-  }
-  isLoading.value = true;
-  try {
-    const { data } = await axios.get(`/product/show/${props.idProduct}`);
-    product.value = data;
-    fillForm(data);
-    console.log(data);
-  } catch (error) {
-    console.error("Gagal mengambil data:", error);
-    alert("Terjadi kesalahan saat memuat data.");
-  } finally {
-    isLoading.value = false;
-  }
-};
+const form = useForm(getDefaultForm());
+// const loadProduct = async () => {
+//   if (!props.idProduct) {
+//     resetForm();
+//     return;
+//   }
+//   isLoading.value = true;
+//   try {
+//     const { data } = await axios.get(`/product/show/${props.idProduct}`);
+//     product.value = data;
+//     fillForm(data);
+//     console.log(data);
+//   } catch (error) {
+//     console.error("Gagal mengambil data:", error);
+//     alert("Terjadi kesalahan saat memuat data.");
+//   } finally {
+//     isLoading.value = false;
+//   }
+// };
 const fillForm = (data) => {
+  console.log(data);
   form.defaults({
-    name: data.name,
+    name: data.product_name,
     category: data.category || null,
-    item_condition: data.item_condition,
+    item_condition: data.condition,
     type_item: data.type_item,
     source: data.source,
+    availability: data.availability || "in_stock",
+    quantity: data.quantity || 0,
     link: data.link,
     image: null,
-    base_price: data.prices[0]?.base_price || 0,
-    discount_percentage: data.prices[0]?.discount_percentage || 0,
-    discount_price: data.prices[0]?.discount_price || 0,
-    status: data.prices[0]?.status || "published",
-    valid_from: data.prices[0]?.valid_from,
-    valid_until: data.prices[0]?.valid_until,
+    base_price: data.base_price || 0,
+    discount_percentage: data.discount_percentage || 0,
+    discount_price: data.discount_price || 0,
+    status: data.status || "published",
+    valid_from: data.valid_from,
+    valid_until: data.valid_until,
   });
 
-  isDiscountActive.value = data.prices[0]?.discount_percentage > 0;
+  isDiscountActive.value = data.discount_percentage > 0;
   imagePreview.value = getImageUrl(data);
   form.reset();
 };
 const resetForm = () => {
-  form.defaults({
-    name: "",
-    category: null,
-    item_condition: null,
-    type_item: null,
-    source: "manual",
-    link: "",
-    image: null,
-    base_price: 0,
-    discount_percentage: 0,
-    discount_price: 0,
-    status: "published",
-    valid_from: "",
-    valid_until: "",
-  });
+  form.defaults(getDefaultForm());
   isDiscountActive.value = false;
   imagePreview.value = null;
   form.reset();
@@ -95,7 +83,7 @@ const resetForm = () => {
 };
 const submit = () => {
   const url = isEdit.value
-    ? route("product.update", props.idProduct)
+    ? route("product.update", props.product.id_product)
     : route("product.store");
 
   const transformData = isEdit.value
@@ -130,11 +118,15 @@ watch(
   () => props.show,
   async (isOpen) => {
     if (!isOpen) return;
-    if (props.idProduct) {
-      await loadProduct();
+    isLoading.value = true;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (props.product) {
+      fillForm(props.product);
     } else {
       resetForm();
     }
+    isLoading.value = false;
+
   },
   {
     immediate: true,
@@ -191,7 +183,7 @@ const getImageUrl = (item) => {
           },
         ]"
         :show="props.show"
-        :title="isEdit ? 'Edit Data Produk' : 'Buat Produk Baru'"
+        :title="isEdit ? `Ubah Produk ${props.product.product_name}` : 'Buat Produk Baru'"
         :mobileFullscreen="true"
         @closed="close"
       >
@@ -207,8 +199,8 @@ const getImageUrl = (item) => {
 
           <div v-else>
             <form-wrapper @submit.prevent="submit">
-              <div class="row g-3">
-                <div class="col-lg-4 col-md-4 col-xl-4">
+              <div class="row g-3 px-5 mb-3">
+                <div class="col-12 mb-3">
                   <h6 class="fw-bold text-dark mb-3">Foto Produk</h6>
 
                   <div
@@ -298,7 +290,7 @@ const getImageUrl = (item) => {
                   </div>
                 </div>
 
-                <div class="col-xl-8 col-md-8 col-xl-8">
+                <div class="col-12">
                   <h6 class="fw-bold text-muted small text-uppercase mb-3">
                     Informasi Dasar
                   </h6>
@@ -372,6 +364,42 @@ const getImageUrl = (item) => {
                       />
                       <input-error :message="form.errors.type_item" />
                     </div>
+
+                    <div class="col-12 col-xl-6">
+                      <input-label
+                        for="availability_input"
+                        labelClass="fw-medium text-secondary small mb-2"
+                        value="Ketersediaan Produk"
+                      />
+                      <select-input
+                        text="Pilih ketersediaan produk"
+                        v-model="form.availability"
+                        name="availability"
+                        :error="form.errors.availability"
+                        :options="[
+                          { value: 'in_stock', label: 'Tersedia (In Stock)' },
+                          { value: 'out_of_stock', label: 'Habis (Out of Stock)' },
+                          { value: 'pre_order', label: 'Pre Order' },
+                        ]"
+                      />
+                      <input-error :message="form.errors.availability" />
+                    </div>
+
+                    <div class="col-12 col-xl-6">
+                      <input-label
+                        for="quantity_input"
+                        labelClass="fw-medium text-secondary small mb-2"
+                        value="Jumlah Produk"
+                      />
+                      <input-number
+                        v-model="form.quantity"
+                        name="quantity"
+                        :error="form.errors.quantity"
+                        placeholder="0"
+                      />
+                      <input-error :message="form.errors.quantity" />
+                    </div>
+
                     <div class="col-12">
                       <input-label
                         for="link_input"

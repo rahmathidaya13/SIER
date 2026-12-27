@@ -14,6 +14,7 @@ const props = defineProps({
   category: Array,
   filters: Object,
 });
+console.log(props.products.data);
 const { filters, isLoading } = useFilter({
   routeName: "product.index",
   initialFilters: {
@@ -59,6 +60,20 @@ const header = [
     },
   },
   {
+    label: "Ketersediaan Produk",
+    key: "availability",
+    attrs: {
+      class: "text-center",
+    },
+  },
+  {
+    label: "Jumlah Stok",
+    key: "quantity",
+    attrs: {
+      class: "text-center",
+    },
+  },
+  {
     label: "Status",
     key: "status_",
     attrs: {
@@ -81,16 +96,16 @@ const header = [
   },
 ];
 const showModal = ref(false);
-const selectedId = ref(null);
+const selectedData = ref(null);
 const showImagePreview = ref(false);
 const selectedImage = ref(null);
 const openCreateModal = () => {
   showModal.value = true;
-  selectedId.value = null;
+  selectedData.value = null;
 };
 const openEditModal = (data) => {
   showModal.value = true;
-  selectedId.value = data.id_product;
+  selectedData.value = data;
 };
 const openImagePreview = (data) => {
   showImagePreview.value = true;
@@ -155,6 +170,26 @@ const getRoleName = (role) => {
     },
   };
   return map[role] || map.supervisor;
+};
+const availability = (value) => {
+  const map = {
+    in_stock: {
+      label: "Tersedia",
+      icon: "bi-check-circle-fill",
+      color: "primary",
+    },
+    out_of_stock: {
+      label: "Habis",
+      icon: "bi-x-circle-fill",
+      color: "danger",
+    },
+    pre_order: {
+      label: "Pre-Order",
+      icon: "bi-clock-fill",
+      color: "warning",
+    },
+  };
+  return map[value] || map.in_stock;
 };
 </script>
 <template>
@@ -280,7 +315,7 @@ const getRoleName = (role) => {
                               : 'bi-pencil-fill'
                           "
                         ></i>
-                        {{ item.source === "scrape" ? "Web Scrape" : "Input Manual" }}
+                        {{ item.source === "scrape" ? "BT" : "Input Manual" }}
                       </span>
                     </div>
                   </td>
@@ -443,6 +478,26 @@ const getRoleName = (role) => {
                     </div>
                   </td>
 
+                  <td class="text-center align-middle">
+                    <span
+                      :class="`badge bg-${
+                        availability(item.availability).color
+                      } bg-opacity-10 text-${
+                        availability(item.availability).color
+                      } border border-${
+                        availability(item.availability).color
+                      } border-opacity-25 px-3 py-2 fw-semibold`"
+                      style="font-size: 12px"
+                    >
+                      <i :class="`bi ${availability(item.availability).icon} me-1 `"></i>
+                      {{ availability(item.availability).label }}
+                    </span>
+                  </td>
+
+                  <td class="text-center align-middle fw-bold">
+                    {{ item.quantity ?? 0 }}
+                  </td>
+
                   <td class="text-center align-middle py-2">
                     <span
                       v-if="item.status === 'published'"
@@ -592,7 +647,7 @@ const getRoleName = (role) => {
       </div>
       <FormModal
         :category="props.category"
-        :idProduct="selectedId"
+        :product="selectedData"
         :show="showModal"
         @update:show="showModal = $event"
       />

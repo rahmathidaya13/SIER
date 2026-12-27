@@ -33,7 +33,8 @@ return new class extends Migration
 
             $table->enum('type_item', ['product', 'accessories', 'sparepart', 'other'])->default('product')->index();
             $table->enum('item_condition', ['new', 'used', 'refurbished', 'damaged', 'discontinued'])->default('new')->index();
-
+            $table->enum('availability', ['in_stock', 'out_of_stock', 'pre_order'])->default('in_stock');
+            $table->integer('quantity')->default(0);
             $table->text('image_path')->nullable();
 
             // link bersifat unik agar tidak scrape ganda

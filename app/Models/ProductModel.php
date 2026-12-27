@@ -24,6 +24,8 @@ class ProductModel extends Model
         'slug',
         'category',
         'type_item',
+        'availability',
+        'quantity',
         'item_condition',
         'link',
         'image_link',

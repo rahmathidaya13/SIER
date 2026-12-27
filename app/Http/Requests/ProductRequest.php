@@ -30,6 +30,8 @@ class ProductRequest extends FormRequest
             'item_condition'      => 'required|in:new,used,refurbished,damaged,discontinued',
             'type_item'           => 'required|in:product,sparepart,accessories,other', // 'required|in:product,sparepart,accessories,other',=>
             'link'                => 'nullable|url',
+            'availability'        => 'required|in:in_stock,out_of_stock,pre_order',
+            'quantity'            => 'required|integer|min:0',
             'base_price'          => 'required|numeric|min:1000',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
             'discount_price'      => 'nullable|numeric',
@@ -58,6 +60,13 @@ class ProductRequest extends FormRequest
             'type_item.in' => 'Tipe produk tidak valid',
 
             'link.url' => 'Link tidak valid',
+
+            'availability.required' => 'Ketersediaan produk tidak boleh kosong',
+            'availability.in' => 'Ketersediaan produk tidak valid',
+
+            'quantity.required' => 'Jumlah produk tidak boleh kosong',
+            'quantity.integer' => 'Jumlah produk harus berupa angka',
+            'quantity.min' => 'Jumlah produk minimal 0',
 
             'base_price.required' => 'Harga produk tidak boleh kosong',
             'base_price.numeric' => 'Harga produk harus berupa angka',
