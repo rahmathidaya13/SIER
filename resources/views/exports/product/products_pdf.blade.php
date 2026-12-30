@@ -42,7 +42,9 @@
         .text-center {
             text-align: center;
         }
-
+        .align-middle {
+            vertical-align: middle;
+        }
         .text-right {
             text-align: right;
         }
@@ -65,32 +67,77 @@
                 <th style="width: 24%;">Nama Produk</th>
                 <th style="width: 12%;">Kategori</th>
                 <th class="text-center" style="width: 8%;">Kondisi</th>
-                <th class="text-right" style="width: 12%;">Harga Dasar</th>
-                <th class="text-right" style="width: 12%;">Harga Diskon</th>
-                <th class="text-center" style="width: 8%;">Status</th>
-                <th style="width: 10%;">Dibuat Oleh</th>
+                <th class="text-center" style="width: 10%;">Tipe Item</th>
+                <th class="text-center" style="width: 8%;">Ketersediaan</th>
+                <th class="text-center" style="width: 4%;">Qty</th>
+                <th class="text-center" style="width: 20%;">Harga Dasar</th>
+                <th class="text-center" style="width: 4%;">Diskon</th>
+                <th class="text-center" style="width: 12%;">Harga Diskon</th>
+                <th class="text-center" style="width: 8%;">Berlaku Mulai</th>
+                <th class="text-center" style="width: 8%;">Berlaku Sampai</th>
+                <th class="text-center" style="width: 10%;">Dibuat Oleh</th>
+                <th class="text-center" style="width: 10%;">Role Pembuat</th>
+                <th class="text-center" style="width: 10%;">Tanggal Dibuat</th>
             </tr>
         </thead>
         <tbody>
+                @php
+                    $roleName = [
+                        'developer' => 'Tim Pengembang',
+                        'super_admin' => 'Head Office',
+                        'supervisor' => 'Supervisor',
+                        'admin' => 'Admin',
+                        'sales' => 'Sales',
+                        'teknisi' => 'Teknisi',
+                    ];
+                    $availability = [
+                        'in_stock' => 'Ada',
+                        'out_of_stock' => 'Habis',
+                        'pre_order' => 'Pre Order',
+                    ];
+                    $condition = [
+                        'new' => 'Baru',
+                        'used' => 'Bekas',
+                        'refurbished' => 'Refurbished',
+                        'damaged' => 'Rusak',
+                        'discontinued' => 'Tidak Diproduksi Lagi',
+                    ];
+                @endphp
             @forelse ($products as $index => $item)
                 <tr>
-                    <td class="text-center">{{ ($products->firstItem() ?? 1) + $index }}</td>
-                    <td>{{ $item->code ?? '-' }}</td>
-                    <td>{{ $item->product_name ?? '-' }}</td>
-                    <td>{{ $item->category ?? '-' }}</td>
-                    <td class="text-center">{{ $item->condition ?? '-' }}</td>
-                    <td class="text-right">
+                    <td class="text-center align-middle">{{ ($products->firstItem() ?? 1) + $index }}</td>
+                    <td class="align-middle">{{ $item->code ?? '-' }}</td>
+                    <td class="align-middle">{{ $item->product_name ?? '-' }}</td>
+                    <td class="align-middle">{{ ucwords(str_replace('-', ' ', $item->category)) ?? '-' }}</td>
+                    <td class="text-center align-middle">{{ $condition[$item->condition] ?? '-' }}</td>
+                    <td class="text-center align-middle">{{ $item->item_type ?? '-' }}</td>
+                    <td class="text-center align-middle">{{ $availability[$item->availability] ?? '-' }}</td>
+                    <td class="text-center align-middle">{{ $item->quantity ?? '-' }}</td>
+                    <td class="text-right align-middle">
                         {{ $item->base_price ? 'Rp ' . number_format($item->base_price, 0, ',', '.') : '-' }}
                     </td>
-                    <td class="text-right">
+                    <td class="text-right align-middle">
+                        {{ $item->discount_percentage > 0 ? $item->discount_percentage . '%' : '-' }}
+                    </td>
+                    <td class="text-right align-middle">
                         {{ $item->discount_price > 0 ? 'Rp ' . number_format($item->discount_price, 0, ',', '.') : '-' }}
                     </td>
-                    <td class="text-center">{{ $item->status ?? 'Draft' }}</td>
-                    <td>{{ $item->creator_name ?? '-' }}</td>
+                    <td class="text-center align-middle">
+                        {{ $item->valid_from ?? '-' }}
+                    </td>
+                    <td class="text-center align-middle">
+                        {{ $item->valid_until ?? '-' }}
+                    </td>
+
+                    <td class="text-center align-middle">{{ ucwords($item->creator_name) ?? '-' }}</td>
+                    <td class="text-center align-middle">{{ $roleName[$item->creator_role_name] ?? '-' }}</td>
+                    <td class="text-center align-middle">
+                        {{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i') : '-' }}
+                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center">Tidak ada data produk.</td>
+                    <td colspan="16" class="text-center">Tidak ada data produk.</td>
                 </tr>
             @endforelse
         </tbody>

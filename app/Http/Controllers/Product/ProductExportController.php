@@ -36,7 +36,7 @@ class ProductExportController extends Controller
         $pdf = Pdf::loadView('exports.product.products_pdf', compact('products'))
             ->setPaper('a4', 'landscape');
 
-        return $pdf->download($fileName);
+        return $pdf->stream($fileName);
         // Gunakan ->stream($fileName) jika ingin preview PDF di tab baru
     }
 }
